@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151b23" media="(prefers-color-scheme: dark)">
+<meta name="description" content="NEXUS - עוזר קולי אישי בעברית למייל ולצ'אט">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>NEXUS VOICE</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232a5f96'/%3E%3Cg fill='%23fff'%3E%3Crect x='8' y='13' width='2.6' height='6' rx='1.3'/%3E%3Crect x='12.5' y='9' width='2.6' height='14' rx='1.3'/%3E%3Crect x='17' y='11' width='2.6' height='10' rx='1.3'/%3E%3Crect x='21.4' y='14' width='2.6' height='4' rx='1.3'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+
+<!-- אייקונים -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+  <symbol id="i-userplus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 0 1 0 6"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6z"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-google" viewBox="0 0 24 24"><path d="M20 12.2c0-.6-.1-1.2-.2-1.7H12v3.3h4.5a4 4 0 0 1-1.7 2.6v2.1h2.8c1.6-1.5 2.4-3.7 2.4-6.3z"/><path d="M12 20.5c2.3 0 4.2-.8 5.6-2l-2.8-2.1c-.8.5-1.7.8-2.8.8-2.2 0-4-1.5-4.7-3.4H4.4v2.2A8.5 8.5 0 0 0 12 20.5z"/><path d="M7.3 13.8a5 5 0 0 1 0-3.6V8H4.4a8.5 8.5 0 0 0 0 8z"/><path d="M12 6.8c1.2 0 2.3.4 3.2 1.3l2.4-2.4A8.5 8.5 0 0 0 4.4 8l2.9 2.2c.7-2 2.5-3.4 4.7-3.4z"/></symbol>
+</svg>
+
+<!-- טעינה -->
+<section class="gate" id="screen-loading">
+  <div style="display:grid;place-items:center;gap:14px;color:var(--muted)"><div class="spinner"></div><span>טוען...</span></div>
+</section>
+
+<!-- כניסה -->
+<section class="gate" id="screen-login" hidden>
+  <div class="gate-card">
+    <div class="gate-mark" data-logo></div>
+    <h1 id="loginTitle">שלום, ברוכים הבאים</h1>
+    <p class="lead">NEXUS קורא לך מיילים והודעות בקול, מחפש לפי שם ונושא, ומכין תשובות שנשלחות רק באישורך.</p>
+    <form id="emailForm" novalidate>
+      <div class="field" id="nameField" hidden><label for="loginName">שם מלא</label><input class="input" id="loginName" autocomplete="name"></div>
+      <div class="field"><label for="loginEmail">מייל</label><input class="input" id="loginEmail" type="email" autocomplete="email" dir="ltr" required></div>
+      <div class="field"><label for="loginPass">סיסמה</label><input class="input" id="loginPass" type="password" autocomplete="current-password" minlength="8" required><span class="hint" id="passHint" hidden>לפחות 8 תווים.</span></div>
+      <div class="error" id="loginError" role="alert"></div>
+      <button class="btn primary" id="emailSubmit" type="submit">כניסה</button>
+    </form>
+    <div class="gate-links">
+      <button type="button" id="toggleSignup">אין לך חשבון? הרשמה</button>
+      <button type="button" id="forgotPass">שכחתי סיסמה</button>
+    </div>
+  </div>
+</section>
+
+<!-- ממתין לאישור / חסום -->
+<section class="gate" id="screen-pending" hidden>
+  <div class="gate-card">
+    <div class="gate-mark" data-logo></div>
+    <h1 id="pendingTitle">הבקשה התקבלה</h1>
+    <p class="lead" id="pendingText">החשבון שלך ממתין לאישור מנהל המערכת. כשהוא יאושר, אפשר יהיה להיכנס מכאן.</p>
+    <button class="btn primary" type="button" id="pendingRetry">בדיקה חוזרת</button>
+    <div class="foot">מחובר בתור <span id="pendingEmail" dir="ltr"></span><br><a href="#" id="pendingLogout">יציאה מהחשבון</a></div>
+  </div>
+</section>
+
+<!-- אשף הגדרה: המפתחות האישיים של המשתמש -->
+<section class="gate setup" id="screen-setup" hidden>
+  <div class="setup-card">
+    <header class="setup-head">
+      <div class="gate-mark" data-logo></div>
+      <div>
+        <h1>הגדרת החשבון שלך</h1>
+        <p class="muted">שלושה צעדים, פעם אחת בלבד. המפתחות נשמרים מוצפנים, ורק אתה משתמש בהם.</p>
+      </div>
+    </header>
+
+    <ol class="wizard" id="wizard">
+      <!-- שלב 1 -->
+      <li class="wstep" id="stepGemini">
+        <div class="wstep-head"><span class="wnum">1</span><div><h2>מפתח Gemini</h2><p class="muted small">המנוע שמבין מה אתה אומר ומתמלל הקלטות. חינם לשימוש אישי.</p></div><span class="wdone" id="geminiDone" hidden>הוגדר</span></div>
+        <div class="wstep-body">
+          <ol class="howto">
+            <li>פותחים את <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> ומתחברים עם חשבון Google.</li>
+            <li>לוחצים <b>Create API key</b> ומעתיקים את המפתח (מתחיל ב-<span dir="ltr">AIza</span>).</li>
+            <li>מדביקים כאן:</li>
+          </ol>
+          <div class="paste-row">
+            <input class="input" id="geminiKey" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="AIza...">
+            <button class="btn primary" type="button" id="saveGemini">בדיקה ושמירה</button>
+          </div>
+          <div class="error" id="geminiError" role="alert"></div>
+        </div>
+      </li>
+
+      <!-- שלב 2 -->
+      <li class="wstep" id="stepGoogle">
+        <div class="wstep-head"><span class="wnum">2</span><div><h2>אפליקציית Google שלך</h2><p class="muted small">מאפשרת ל-NEXUS לקרוא ולשלוח מה-Gmail ומה-Chat שלך. כ-10 דקות.</p></div><span class="wdone" id="googleAppDone" hidden>הוגדר</span></div>
+        <div class="wstep-body">
+          <ol class="howto">
+            <li>ב-<a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud</a> יוצרים פרויקט חדש (או בוחרים את הפרויקט שנוצר ב-AI Studio).</li>
+            <li>מפעילים את <a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com" target="_blank" rel="noopener">Gmail API</a> ואת <a href="https://console.cloud.google.com/apis/library/chat.googleapis.com" target="_blank" rel="noopener">Google Chat API</a> (לוחצים Enable בכל אחד).</li>
+            <li>ב-<a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">Google Auth Platform</a> לוחצים Get started: שם לאפליקציה (למשל NEXUS), המייל שלך, סוג <b>External</b>.</li>
+            <li>בלשונית <a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener">Audience</a> לוחצים <b>Publish app</b>. כך החיבור לא יפוג כל שבוע. לשימוש אישי לא צריך אימות של גוגל.</li>
+            <li>בלשונית <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Clients</a> לוחצים Create client, בוחרים <b>Web application</b>, ובשדה Authorized redirect URIs מדביקים את הכתובת הזו:
+              <div class="copy-row"><code dir="ltr" id="redirectUri"></code><button class="btn small" type="button" id="copyRedirect">העתקה</button></div>
+            </li>
+            <li>לוחצים Create, ומעתיקים לכאן את ה-Client ID ואת ה-Client Secret:</li>
+          </ol>
+          <div class="field"><label for="clientId">Client ID</label><input class="input" id="clientId" dir="ltr" autocomplete="off" spellcheck="false" placeholder="....apps.googleusercontent.com"></div>
+          <div class="field"><label for="clientSecret">Client Secret</label><input class="input" id="clientSecret" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="GOCSPX-..."></div>
+          <button class="btn primary" type="button" id="saveGoogleApp">שמירה</button>
+          <div class="error" id="googleAppError" role="alert"></div>
+          <p class="hint">Google Chat עובד רק עם חשבון Google Workspace. בחשבון Gmail רגיל אפשר להשתמש במייל בלבד.</p>
+        </div>
+      </li>
+
+      <!-- שלב 3 -->
+      <li class="wstep" id="stepConnect">
+        <div class="wstep-head"><span class="wnum">3</span><div><h2>חיבור החשבון</h2><p class="muted small">בוחרים את חשבון ה-Gmail ומאשרים גישה. שום דבר לא נשלח בלי אישור שלך.</p></div><span class="wdone" id="connectDone" hidden>מחובר</span></div>
+        <div class="wstep-body">
+          <p class="small muted">גוגל תציג אזהרה "Google hasn't verified this app". זה תקין, כי זו האפליקציה שלך. לוחצים <b>Continue</b>.</p>
+          <button class="btn primary" type="button" id="connectGoogle"><svg class="icon"><use href="#i-google"/></svg>חיבור חשבון Google</button>
+          <div class="error" id="connectError" role="alert"></div>
+        </div>
+      </li>
+    </ol>
+
+    <footer class="setup-foot">
+      <a href="#" id="setupLater">אחר כך, להמשיך בלי</a>
+      <button class="btn primary" type="button" id="setupFinish" hidden>סיום, מתחילים</button>
+    </footer>
+  </div>
+</section>
+
+<!-- האפליקציה -->
+<div class="shell" id="screen-app" hidden>
+  <header class="topbar">
+    <button class="btn ghost menu-btn" id="menuBtn" type="button" aria-label="תפריט"><svg class="icon"><use href="#i-menu"/></svg></button>
+    <a class="brand" href="/" data-logo-brand><span data-logo></span><b>NEXUS</b></a>
+    <div class="spacer"></div>
+    <button class="btn ghost small" id="newChat" type="button"><svg class="icon"><use href="#i-plus"/></svg><span>שיחה חדשה</span></button>
+    <button class="user-chip" id="userChip" type="button" aria-haspopup="menu" aria-expanded="false">
+      <span class="name" id="userName"></span><span class="avatar" id="userAvatar"></span>
+    </button>
+    <div class="user-menu" id="userMenu" role="menu" hidden>
+      <div class="who"><b id="menuName"></b><span id="menuEmail" dir="ltr"></span></div>
+      <button type="button" role="menuitem" id="openSettings"><svg class="icon"><use href="#i-sliders"/></svg>קול והגדרות</button>
+      <a href="/admin" role="menuitem" id="adminLink" hidden><svg class="icon"><use href="#i-shield"/></svg>ניהול המערכת</a>
+      <button type="button" role="menuitem" id="signOut"><svg class="icon"><use href="#i-logout"/></svg>יציאה</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="side" id="side">
+      <div>
+        <h3>אופן העבודה</h3>
+        <div class="mode-switch" role="group" aria-label="אופן העבודה">
+          <button type="button" data-mode="ai" aria-pressed="false">שיחה חופשית</button>
+          <button type="button" data-mode="guided" aria-pressed="false">תפריט מודרך</button>
+        </div>
+        <p class="mode-hint" id="modeHint">אפשר לדבר במילים שלך, או לבחור מתפריט צעד אחר צעד.</p>
+      </div>
+      <div>
+        <h3>פעולות מהירות</h3>
+        <nav class="quick">
+          <button type="button" data-quick="mailUnread"><svg class="icon"><use href="#i-bell"/></svg>מיילים חדשים</button>
+          <button type="button" data-quick="chatUnread"><svg class="icon"><use href="#i-chat"/></svg>הודעות חדשות בצ'אט</button>
+          <button type="button" data-quick="mailSend"><svg class="icon"><use href="#i-pen"/></svg>כתיבת מייל</button>
+          <button type="button" data-quick="chatSend"><svg class="icon"><use href="#i-send"/></svg>שליחת הודעה בצ'אט</button>
+          <button type="button" data-quick="mailSearch"><svg class="icon"><use href="#i-search"/></svg>חיפוש במייל</button>
+          <button type="button" data-quick="addContact"><svg class="icon"><use href="#i-userplus"/></svg>הוספת איש קשר</button>
+        </nav>
+      </div>
+      <div>
+        <h3>חיבורים</h3>
+        <div class="conn">
+          <div class="row"><span class="dot" id="aiDot"></span><span id="aiText">מנוע ההבנה</span></div>
+          <div class="row"><span class="dot" id="googleDot"></span><span id="googleText">חשבון Google</span></div>
+          <button class="btn small" type="button" id="sideConnect" hidden>השלמת ההגדרה</button>
+        </div>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <main class="main">
+      <div class="banner" id="bannerWrap" hidden><div class="notice info" id="banner"></div></div>
+      <section class="chat" id="chat" aria-live="polite">
+        <div class="chat-inner">
+          <div class="welcome" id="welcome">
+            <h1 id="greeting">שלום</h1>
+            <p>במה אפשר לעזור? אפשר ללחוץ על המיקרופון ולדבר, או לכתוב למטה.</p>
+            <div class="suggest" id="examples">
+              <button type="button" data-say="יש לי מיילים חדשים?"><svg class="icon"><use href="#i-mail"/></svg><span>יש לי מיילים חדשים?</span></button>
+              <button type="button" data-say="יש לי הודעות חדשות בצ'אט?"><svg class="icon"><use href="#i-chat"/></svg><span>יש לי הודעות חדשות בצ'אט?</span></button>
+              <button type="button" data-say="תביא לי את המייל האחרון"><svg class="icon"><use href="#i-speaker"/></svg><span>תקריא לי את המייל האחרון</span></button>
+              <button type="button" data-say="תחפש מיילים בנושא חשבונית"><svg class="icon"><use href="#i-search"/></svg><span>תחפש מיילים בנושא חשבונית</span></button>
+            </div>
+          </div>
+          <div id="messages" style="display:flex;flex-direction:column;gap:18px"></div>
+        </div>
+      </section>
+
+      <div class="dock">
+        <div class="dock-inner">
+          <div class="dock-status">
+            <div class="left"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="stateText">מוכן</span></div>
+            <div class="right">
+              <button type="button" class="pill-toggle" id="callChip" aria-pressed="false" title="מיקרופון פתוח כל הזמן, ובחירה במספרים"><svg class="icon" style="width:14px;height:14px"><use href="#i-phone"/></svg>מצב שיחה</button>
+              <button type="button" class="pill-toggle" id="autoSpeak" aria-pressed="true" title="הקראת התשובות בקול"><svg class="icon" style="width:14px;height:14px"><use href="#i-speaker"/></svg>הקראה</button>
+            </div>
+          </div>
+          <form class="composer" id="chatForm">
+            <button type="button" class="mic" id="mic" aria-label="דיבור עם NEXUS"><svg class="icon"><use href="#i-mic"/></svg></button>
+            <label class="sr-only" for="messageInput">הודעה</label>
+            <input id="messageInput" placeholder="כתוב או דבר עם NEXUS..." autocomplete="off" maxlength="4000">
+            <button class="send" id="sendButton" type="submit" aria-label="שליחה"><svg class="icon"><use href="#i-send"/></svg></button>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- הגדרות -->
+<dialog id="settingsDialog">
+  <form method="dialog">
+    <h2>קול והגדרות</h2>
+    <div class="field"><label for="voiceSel">הקול של העוזר</label><select class="input" id="voiceSel"></select></div>
+    <div class="field"><label for="speedSel">מהירות הדיבור</label><select class="input" id="speedSel"></select></div>
+    <button type="button" class="btn small" id="voiceTest" style="margin-bottom:14px"><svg class="icon"><use href="#i-speaker"/></svg>השמעת דוגמה</button>
+    <div class="field"><label for="sttSel">זיהוי דיבור</label>
+      <select class="input" id="sttSel"><option value="ai">מדויק: ההקלטה מתומללת בשרת (כמה שניות)</option><option value="browser">מהיר: הזיהוי של הדפדפן (פחות מדויק)</option></select></div>
+    <div class="field"><label for="callSel">מצב שיחה</label>
+      <select class="input" id="callSel"><option value="auto">אוטומטי: פעיל בטלפון נייד</option><option value="on">תמיד פעיל</option><option value="off">כבוי</option></select>
+      <span class="hint">במצב שיחה המיקרופון נשאר פתוח, ואפשר לבחור אפשרויות באמירת מספר.</span></div>
+    <div class="set-section">
+      <div class="field" style="margin-bottom:6px"><label>חשבון Google והמפתחות שלי</label><span class="hint" id="setGoogle"></span></div>
+      <button type="button" class="btn small" id="setKeys">פתיחת אשף ההגדרה</button>
+      <button type="button" class="btn small danger" id="setDisconnect">ניתוק חשבון Google</button>
+    </div>
+    <div class="set-section">
+      <div class="field" style="margin-bottom:0"><label>החלפת סיסמה</label></div>
+      <input class="input" id="pwCurrent" type="password" autocomplete="current-password" placeholder="הסיסמה הנוכחית">
+      <input class="input" id="pwNew" type="password" autocomplete="new-password" minlength="8" placeholder="סיסמה חדשה (8 תווים לפחות)">
+      <button type="button" class="btn small" id="pwSave">שמירת הסיסמה</button>
+    </div>
+    <div class="set-section">
+      <div class="field" style="margin-bottom:0"><label>אנשי קשר ששמרת</label><span class="hint">שמות שהעוזר יזהה גם אם לא התכתבת איתם לאחרונה.</span></div>
+      <div class="contacts-list" id="contactsList"></div>
+    </div>
+    <div class="dialog-actions"><button class="btn primary" value="ok">סגירה</button></div>
+  </form>
+</dialog>
+
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

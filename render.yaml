@@ -1,0 +1,24 @@
+# Render Blueprint: יוצר את השרת של NEXUS VOICE בלחיצה אחת (New -> Blueprint).
+services:
+  - type: web
+    name: nexus-voice
+    runtime: node
+    plan: free            # בחינם השרת נרדם אחרי 15 דקות בלי שימוש. starter (7$) - תמיד ער
+    region: frankfurt
+    buildCommand: cd server && npm ci --omit=dev
+    startCommand: cd server && npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL        # מ-Supabase: Connect -> Session pooler
+        sync: false
+      - key: ADMIN_EMAILS        # המייל שלך - יקבל הרשאת מנהל בהרשמה
+        sync: false
+      - key: ENCRYPTION_KEY      # נוצר אוטומטית. אסור לשנות אחרי שמשתמשים שמרו מפתחות
+        generateValue: true
+      - key: YEMOT_KEY           # לקו טלפון בלבד
+        generateValue: true

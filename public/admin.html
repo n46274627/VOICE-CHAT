@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>ניהול - NEXUS VOICE</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232a5f96'/%3E%3Cg fill='%23fff'%3E%3Crect x='8' y='13' width='2.6' height='6' rx='1.3'/%3E%3Crect x='12.5' y='9' width='2.6' height='14' rx='1.3'/%3E%3Crect x='17' y='11' width='2.6' height='10' rx='1.3'/%3E%3Crect x='21.4' y='14' width='2.6' height='4' rx='1.3'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.7"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-mailplus" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 5.3M20 5v6h-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-google" viewBox="0 0 24 24"><path d="M20 12.2c0-.6-.1-1.2-.2-1.7H12v3.3h4.5a4 4 0 0 1-1.7 2.6v2.1h2.8c1.6-1.5 2.4-3.7 2.4-6.3z"/><path d="M12 20.5c2.3 0 4.2-.8 5.6-2l-2.8-2.1c-.8.5-1.7.8-2.8.8-2.2 0-4-1.5-4.7-3.4H4.4v2.2A8.5 8.5 0 0 0 12 20.5z"/><path d="M7.3 13.8a5 5 0 0 1 0-3.6V8H4.4a8.5 8.5 0 0 0 0 8z"/><path d="M12 6.8c1.2 0 2.3.4 3.2 1.3l2.4-2.4A8.5 8.5 0 0 0 4.4 8l2.9 2.2c.7-2 2.5-3.4 4.7-3.4z"/></symbol>
+</svg>
+
+<div class="gate-msg" id="adminGate">
+  <div><div class="spinner" style="margin:auto"></div><p>טוען...</p></div>
+</div>
+
+<div class="admin-shell" id="adminApp" hidden>
+  <aside class="a-side">
+    <a class="brand" href="/admin"><span data-logo></span><b>NEXUS<small>ניהול המערכת</small></b></a>
+    <nav class="a-nav" id="aNav">
+      <a href="#overview" data-page="overview"><svg class="icon"><use href="#i-home"/></svg>סקירה</a>
+      <a href="#users" data-page="users"><svg class="icon"><use href="#i-users"/></svg>משתמשים<span class="count" id="pendingCount" hidden></span></a>
+      <a href="#activity" data-page="activity"><svg class="icon"><use href="#i-list"/></svg>יומן פעילות</a>
+      <a href="#invites" data-page="invites"><svg class="icon"><use href="#i-mailplus"/></svg>הזמנות</a>
+      <a href="#settings" data-page="settings"><svg class="icon"><use href="#i-sliders"/></svg>הגדרות</a>
+      <a href="#system" data-page="system"><svg class="icon"><use href="#i-pulse"/></svg>מצב המערכת</a>
+    </nav>
+    <div class="foot">
+      <a href="/"><svg class="icon" style="transform:scaleX(-1)"><use href="#i-back"/></svg>חזרה לעוזר</a>
+      <a href="#" id="aLogout"><svg class="icon"><use href="#i-logout"/></svg>יציאה</a>
+    </div>
+  </aside>
+  <main class="a-main" id="page"></main>
+</div>
+
+<script type="module" src="/js/admin.js"></script>
+</body>
+</html>
