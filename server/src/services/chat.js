@@ -60,7 +60,7 @@ function normMsg(m, space) {
   const sender = m.sender || {};
   const text = m.text || "";
   return { id: m.name, space, sender: sender.displayName || sender.name || "", text, time: m.createTime || "",
-    links: links.extract(text) };
+    thread: (m.thread && m.thread.name) || "", links: links.extract(text) };
 }
 
 async function recentMessages(uid, space, limit = 10, after = "") {
@@ -347,4 +347,43 @@ module.exports = {
   READ_STATE_NOTE, listSpaces, isPrivate, scopeOk, recentSpaces, status, recentMessages, searchMessages,
   spaceLabels, myNames, cachedLabelNames, findSpaces, markReadUntil, markSpaceRead, markSpaceUnread,
   unreadMessages, sendMessage, unreadSpaces, openSpace, messagesAfter, lastMessages, searchLive, contextLive,
+    adminConversations, adminSpaceMessages,
 };
+
+
+/** קריאה בלבד למנהל: כל השיחות (מרחבים) עם הודעה אחרונה וסימון נקרא/לא-נקרא. אינו משנה דבר. */
+async function adminConversations(uid, n = 80) {
+  const spaces = await recentSpaces(uid, n);
+  const rows = await parallel(spaces, WORKERS, async (sp) => {
+    try {
+      const last = (await recentMessages(uid, sp.space, 1))[0] || null;
+      let unread = false;
+      try {
+        const lastRead = (await getReadState(uid, sp.space)).lastReadTime || "";
+        if (last && (!lastRead || last.time > lastRead)) unread = true;
+      } catch { /* ייתכן שאין הרשאת מצב קריאה */ }
+      let name = sp.name;
+      if (!name) {
+        try {
+          name = [...new Set((await recentMessages(uid, sp.space, 5)).map((m) => m.sender).filter(Boolean))]
+          .slice(0, 3).join(", ");
+        } catch { name = ""; }
+      }
+      return { id: sp.space, kind: "chat", name: name || "שיחה", private: isPrivate(sp),
+              last_time: last ? last.time : (sp.last_active || ""), last_text: last ? last.text : "",
+              last_sender: last ? last.sender : "", unread };
+    } catch { return null; }
+  });
+  return rows.filter(Boolean)
+  .sort((a, b) => (b.last_time > a.last_time ? 1 : b.last_time < a.last_time ? -1 : 0));
+}
+
+/** קריאה בלבד למנהל: הודעות במרחב עם עימוד אחורה. list אינו מסמן כנקרא. */
+async function adminSpaceMessages(uid, space, { pageToken = "", limit = 30 } = {}) {
+  const ch = await svc(uid);
+  const r = await ch.spaces.messages.list({ parent: space,
+                                           pageSize: Math.max(1, Math.min(+limit || 30, 100)), orderBy: "createTime desc",
+                                           pageToken: pageToken || undefined });
+  const messages = (r.data.messages || []).map((m) => normMsg(m, space)).sort(byTimeAsc);
+  return { messages, nextPageToken: r.data.nextPageToken || "" };
+}
