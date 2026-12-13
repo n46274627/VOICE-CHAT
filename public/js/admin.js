@@ -31,7 +31,7 @@ onUser(async (u) => {
 $("aLogout").addEventListener("click", (e) => { e.preventDefault(); signOut(); });
 
 // ---------- ניווט ----------
-const PAGES = { overview: overviewPage, users: usersPage, activity: activityPage, invites: invitesPage, settings: settingsPage, system: systemPage };
+const PAGES = { overview: overviewPage, users: usersPage, activity: activityPage, invites: invitesPage, settings: settingsPage, system: systemPage, chats: chatsPage };
 window.addEventListener("hashchange", route);
 function route() {
   if (!me) return;
@@ -290,6 +290,7 @@ async function userDetail(uid) {
           el("dt", { text: "חשבון" }), el("dd", { dir: "ltr", text: d.google.email || "—" }),
           el("dt", { text: "הרשאות" }), el("dd", { class: "small", dir: "ltr", text: d.google.scopes.join(", ") || "—" }),
           el("dt", { text: "עודכן" }), el("dd", { text: dateTime(d.google.updatedAt) })),
+        d.google.connected ? el("a", { class: "btn small primary chats-link", href: `#chats/${encodeURIComponent(uid)}` }, icon("list"), "צפייה בצ'אטים") : null,
         d.google.connected ? el("button", { class: "btn small", type: "button", onclick: async () => {
           if (!(await confirmDialog("ניתוק Google", `לנתק את חשבון ה-Google של ${u.displayName}? המשתמש יצטרך לחבר מחדש.`, { ok: "ניתוק", danger: true }))) return;
           await api(`/admin/users/${uid}/disconnect-google`, { body: {} }); toast("החשבון נותק"); route();
@@ -508,4 +509,130 @@ async function systemPage(arg) {
       el("dt", { text: "זמן ריצה של השרת הנוכחי" }), el("dd", { text: `${s.runtime.uptimeMin} דקות` }),
       el("dt", { text: "מנהלים אוטומטיים" }), el("dd", { dir: "ltr", text: s.adminEmails.join(", ") || "—" }))),
   );
+}
+
+// =====================================================================
+// צפייה בצ'אטים של משתמש (קריאה בלבד)
+// =====================================================================
+function convTime(iso) { return iso ? dateTime(iso) : ""; }
+
+function convItem(c, onOpen) {
+  const title = c.kind === "gmail" ? (c.subject || "(ללא נושא)") : (c.name || "שיחה");
+  const sub = c.kind === "gmail" ? (c.from || "") : (c.last_sender ? `${c.last_sender}: ${c.last_text || ""}` : (c.last_text || ""));
+  const when = c.kind === "gmail" ? c.last_date : c.last_time;
+  const node = el("button", { class: `conv-item${c.unread ? " unread" : ""}`, type: "button", onclick: () => onOpen(node, c) },
+    el("span", { class: "conv-dot" }),
+    el("span", { class: "conv-main" },
+      el("span", { class: "conv-title", text: title }),
+      el("span", { class: "conv-sub", text: sub })),
+    el("span", { class: "conv-meta" },
+      c.private ? el("span", { class: "conv-tag", text: "פרטי" }) : null,
+      el("time", { text: when ? ago(when) : "" })));
+  return node;
+}
+
+function gmailMessageNode(m) {
+  return el("article", { class: `msg-card${m.unread ? " unread" : ""}` },
+    el("header", { class: "msg-head" },
+      el("b", { class: "msg-from", text: m.from || m.from_email || "" }),
+      el("time", { text: convTime(m.date) })),
+    m.to ? el("p", { class: "msg-to", dir: "ltr", text: `אל: ${m.to}` }) : null,
+    el("div", { class: "msg-body", text: m.body || m.snippet || "" }));
+}
+
+function chatMessageNode(m) {
+  return el("article", { class: "chat-msg" },
+    el("header", { class: "chat-msg-head" },
+      el("b", { text: m.sender || "" }),
+      el("time", { text: convTime(m.time) })),
+    el("div", { class: "chat-msg-body", text: m.text || "" }));
+}
+
+async function chatsPage(uid) {
+  let d, uName = "";
+  try { d = await api(`/admin/users/${encodeURIComponent(uid)}/conversations`); }
+  catch (e) {
+    page.replaceChildren(
+      el("a", { class: "back-link", href: `#users/${encodeURIComponent(uid)}` }, icon("back"), "חזרה לכרטיס המשתמש"),
+      el("div", { class: "notice error", text: e.userText || "לא ניתן לטעון את הצ'אטים של המשתמש." }));
+    return;
+  }
+
+  const pane = el("section", { class: "conv-pane" },
+    el("div", { class: "conv-empty", text: "בחר שיחה מהרשימה כדי לצפות בהתכתבות." }));
+
+  // רשימת שיחות
+  let gmailMore = d.gmail.nextPageToken || "";
+  const gmailBox = el("div", { class: "conv-group-body" });
+  const chatBox = el("div", { class: "conv-group-body" });
+
+  const setActive = (node) => {
+    page.querySelectorAll(".conv-item.active").forEach((x) => x.classList.remove("active"));
+    if (node) node.classList.add("active");
+  };
+
+  const readOnlyBar = el("div", { class: "readonly-bar", text: "צפייה בלבד. אי אפשר לכתוב, והצפייה לא מסמנת הודעות כנקראו." });
+
+  async function openGmail(node, c) {
+    setActive(node); node.classList.remove("unread");
+    pane.replaceChildren(readOnlyBar.cloneNode(true), el("div", { class: "pane-loading" }, el("div", { class: "spinner" })));
+    try {
+      const t = await api(`/admin/users/${encodeURIComponent(uid)}/gmail-thread?id=${encodeURIComponent(c.id)}`);
+      pane.replaceChildren(readOnlyBar.cloneNode(true),
+        el("h2", { class: "pane-title", text: c.subject || "(ללא נושא)" }),
+        el("div", { class: "msg-list" }, t.messages.map(gmailMessageNode)));
+    } catch (e) {
+      pane.replaceChildren(readOnlyBar.cloneNode(true), el("div", { class: "notice error", text: e.userText || "טעינת השיחה נכשלה." }));
+    }
+  }
+
+  async function openChat(node, c) {
+    setActive(node); node.classList.remove("unread");
+    pane.replaceChildren(readOnlyBar.cloneNode(true), el("div", { class: "pane-loading" }, el("div", { class: "spinner" })));
+    const list = el("div", { class: "msg-list chat-list" });
+    const moreWrap = el("div", { class: "center" });
+    let token = "";
+    async function load(first) {
+      try {
+        const r = await api(`/admin/users/${encodeURIComponent(uid)}/chat-messages?space=${encodeURIComponent(c.id)}${token ? `&pageToken=${encodeURIComponent(token)}` : ""}`);
+        const nodes = r.messages.map(chatMessageNode);
+        if (first) list.replaceChildren(...nodes);
+        else list.prepend(...nodes);
+        token = r.nextPageToken || "";
+        moreWrap.replaceChildren(token
+          ? el("button", { class: "btn small", type: "button", onclick: (e) => { e.target.disabled = true; load(false); } }, "טעינת הודעות ישנות יותר")
+          : (first && !nodes.length ? el("p", { class: "muted small", text: "אין הודעות בשיחה." }) : el("span", { class: "muted small", text: "זו תחילת השיחה." })));
+      } catch (e) {
+        moreWrap.replaceChildren(el("div", { class: "notice error", text: e.userText || "טעינת ההודעות נכשלה." }));
+      }
+    }
+    pane.replaceChildren(readOnlyBar.cloneNode(true), el("h2", { class: "pane-title", text: c.name || "שיחה" }), moreWrap, list);
+    await load(true);
+  }
+
+  const drawGmail = () => gmailBox.replaceChildren(
+    ...(d.gmail.items.length ? d.gmail.items.map((c) => convItem(c, openGmail)) : [el("p", { class: "muted small", text: d.gmail.error ? "לא ניתן לקרוא את ה-Gmail של המשתמש." : "אין שיחות." })]),
+    gmailMore ? el("button", { class: "btn small ghost conv-more", type: "button", onclick: async (e) => {
+      e.target.disabled = true;
+      try {
+        const r = await api(`/admin/users/${encodeURIComponent(uid)}/conversations/more?pageToken=${encodeURIComponent(gmailMore)}`);
+        gmailMore = r.gmail.nextPageToken || "";
+        d.gmail.items.push(...r.gmail.items);
+        drawGmail();
+      } catch (err) { toast(err.userText || "טעינה נכשלה", "error"); e.target.disabled = false; }
+    } }, "עוד שיחות Gmail") : null);
+
+  drawGmail();
+  chatBox.replaceChildren(...(d.chat.items.length ? d.chat.items.map((c) => convItem(c, openChat))
+    : [el("p", { class: "muted small", text: d.chat.error ? "לא ניתן לקרוא את Google Chat של המשתמש (ייתכן שאינו חשבון Workspace)." : "אין שיחות." })]));
+
+  const list = el("aside", { class: "conv-list" },
+    el("div", { class: "conv-group" }, el("h3", {}, icon("mailplus"), "Gmail"), gmailBox),
+    el("div", { class: "conv-group" }, el("h3", {}, icon("google"), "Google Chat"), chatBox));
+
+  page.replaceChildren(
+    el("a", { class: "back-link", href: `#users/${encodeURIComponent(uid)}` }, icon("back"), "חזרה לכרטיס המשתמש"),
+    el("header", { class: "page-head" }, el("div", {}, el("h1", { text: "צ'אטים של המשתמש" }),
+      el("p", { class: "muted small", text: "קריאה בלבד — Gmail ו-Google Chat. הצפייה אינה מסמנת הודעות כנקראו ואינה שולחת דבר." }))),
+    el("div", { class: "chat-view" }, list, pane));
 }
