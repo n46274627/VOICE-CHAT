@@ -45,8 +45,8 @@ router.put("/setup", ...active, tracked("setup.save", async (req, res) => {
   const b = req.body || {};
   const patch = {};
   if (b.geminiKey !== undefined) {
-    const k = str(b.geminiKey, 200).trim();
-    if (k && !/^[\w-]{20,}$/.test(k)) return res.status(400).json({ detail: "המפתח של Gemini לא נראה תקין. הוא מתחיל בדרך כלל ב-AIza." });
+    const k = str(b.geminiKey, 500).replace(/\s+/g, "");
+    if (k && !/^[\x21-\x7e]{20,}$/.test(k)) return res.status(400).json({ detail: "המפתח של Gemini לא נראה תקין. העתק אותו שוב מ-Google AI Studio, בלי רווחים." });
     patch.geminiKey = k;
   }
   if (b.googleClientId !== undefined) {
@@ -55,8 +55,8 @@ router.put("/setup", ...active, tracked("setup.save", async (req, res) => {
     patch.googleClientId = id;
   }
   if (b.googleClientSecret !== undefined) {
-    const sec = str(b.googleClientSecret, 200).trim();
-    if (sec && !/^[\w-]{10,}$/.test(sec)) return res.status(400).json({ detail: "ה-Client Secret לא נראה תקין." });
+    const sec = str(b.googleClientSecret, 500).replace(/\s+/g, "");
+    if (sec && !/^[\x21-\x7e]{10,}$/.test(sec)) return res.status(400).json({ detail: "ה-Client Secret לא נראה תקין." });
     patch.googleClientSecret = sec;
   }
   let gemini = null;
