@@ -251,4 +251,51 @@ async function profileEmail(uid) { return myEmail(uid); }
 module.exports = {
   isAutomated, parseAddr, getAddresses, summarizeMessage, bodyText, listMessages, getMessage, setRead, sendEmail,
   getContacts, unreadInCategory, searchPeople, profileEmail, cachedContactNames, CATEGORIES, CATEGORY_NAMES,
+    adminListThreads, adminGetThread,
 };
+
+
+/** קריאה בלבד למנהל: רשימת שיחות (threads) עם סימון נקרא/לא-נקרא. אינו משנה דבר. */
+async function adminListThreads(uid, { pageToken = "", query = "", max = 25 } = {}) {
+  const gm = await svc(uid);
+  const r = await gm.users.threads.list({
+    userId: "me", maxResults: Math.max(1, Math.min(+max || 25, 50)),
+    pageToken: pageToken || undefined, q: query || undefined,
+  });
+  const threads = r.data.threads || [];
+  const full = await parallel(threads, 8, async (t) => {
+    try {
+      const d = await gm.users.threads.get({ userId: "me", id: t.id, format: "metadata",
+                                            metadataHeaders: ["From", "To", "Subject", "Date"] });
+      const msgs = d.data.messages || [];
+      if (!msgs.length) return null;
+      const last = msgs[msgs.length - 1];
+      const [name, addr] = parseAddr(headers(last).from || "");
+      let subject = "(ללא נושא)";
+      for (const m of msgs) { const s = headers(m).subject; if (s) { subject = s; break; } }
+      const ts = parseInt(last.internalDate || "0", 10) || 0;
+      return {
+        id: t.id, kind: "gmail", subject, from: name || addr, from_email: addr.toLowerCase(),
+        last_date: ts ? new Date(ts).toISOString() : "", timestamp: ts, count: msgs.length,
+        unread: msgs.some((m) => (m.labelIds || []).includes("UNREAD")),
+        snippet: decodeEntities(t.snippet || d.data.snippet || ""),
+      };
+    } catch { return null; }
+  });
+  return { items: full.filter(Boolean).sort((a, b) => b.timestamp - a.timestamp),
+          nextPageToken: r.data.nextPageToken || "" };
+}
+
+/** קריאה בלבד למנהל: כל ההודעות בשיחה, מהישן לחדש. format=full אינו מסמן כנקרא. */
+async function adminGetThread(uid, threadId) {
+  const gm = await svc(uid);
+  const r = await gm.users.threads.get({ userId: "me", id: threadId, format: "full" });
+  const msgs = (r.data.messages || []).map((m) => {
+    const out = summarizeMessage(m);
+    out.body = bodyText(m.payload || {});
+    out.labels = (m.labelIds || []);
+    return out;
+  });
+  msgs.sort((a, b) => a.timestamp - b.timestamp);
+  return { id: threadId, messages: msgs };
+}
