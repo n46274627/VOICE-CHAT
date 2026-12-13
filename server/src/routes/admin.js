@@ -337,3 +337,65 @@ router.get("/models", async (req, res) => {
 });
 
 module.exports = { router };
+
+
+const gmail = require("../services/gmail");
+const chat = require("../services/chat");
+// ---------- צפייה בצ'אטים של משתמש (קריאה בלבד) ----------
+/** בודק שהמשתמש קיים ומחובר לגוגל; מחזיר שגיאה ידידותית אחרת. */
+async function requireGoogleUser(req, res) {
+  const uid = req.params.uid;
+  const snap = await db().doc(`users/${uid}`).get();
+  if (!snap.exists) { res.status(404).json({ error: "not_found" }); return null; }
+  const priv = await db().doc(`private/${uid}`).get();
+  if (!priv.exists || !priv.get("refresh_token")) {
+    res.status(409).json({ detail: "המשתמש עדיין לא חיבר חשבון Google." }); return null;
+  }
+  return uid;
+}
+function googleError(res, e) {
+  const msg = e && e.permission ? "למשתמש חסרות הרשאות קריאה ב-Google Chat."
+    : e && /invalid_grant|חסרות הרשאות|לא מחובר/.test(String(e.message || "")) ? e.message
+    : "לא ניתן לקרוא כרגע מ-Google. ייתכן שהחיבור של המשתמש פג וצריך לחבר מחדש.";
+  res.status(502).json({ detail: msg });
+}
+router.get("/users/:uid/conversations", async (req, res) => {
+  const uid = await requireGoogleUser(req, res);
+  if (!uid) return;
+  try {
+    const [gm, ch] = await Promise.allSettled([
+      gmail.adminListThreads(uid, { max: 25 }),
+      chat.adminConversations(uid, 80),
+      ]);
+    await audit(req.user, "user.chats.view", uid);
+    res.json({
+      gmail: gm.status === "fulfilled" ? gm.value : { items: [], nextPageToken: "", error: true },
+      chat: ch.status === "fulfilled" ? { items: ch.value } : { items: [], error: true },
+    });
+  } catch (e) { googleError(res, e); }
+});
+router.get("/users/:uid/conversations/more", async (req, res) => {
+  const uid = await requireGoogleUser(req, res);
+  if (!uid) return;
+  try {
+    const gm = await gmail.adminListThreads(uid, { pageToken: String(req.query.pageToken || ""), max: 25 });
+    res.json({ gmail: gm });
+  } catch (e) { googleError(res, e); }
+});
+router.get("/users/:uid/gmail-thread", async (req, res) => {
+  const uid = await requireGoogleUser(req, res);
+  if (!uid) return;
+  const id = String(req.query.id || "");
+  if (!id) return res.status(400).json({ detail: "חסר מזהה שיחה" });
+  try { res.json(await gmail.adminGetThread(uid, id)); }
+  catch (e) { googleError(res, e); }
+});
+router.get("/users/:uid/chat-messages", async (req, res) => {
+  const uid = await requireGoogleUser(req, res);
+  if (!uid) return;
+  const space = String(req.query.space || "");
+  if (!/^spaces\/[\w-]+$/.test(space)) return res.status(400).json({ detail: "מזהה מרחב לא תקין" });
+  try {
+    res.json(await chat.adminSpaceMessages(uid, space, { pageToken: String(req.query.pageToken || ""), limit: 30 }));
+  } catch (e) { googleError(res, e); }
+});
